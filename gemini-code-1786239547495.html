@@ -1,0 +1,347 @@
+<script>
+/* ============================================================
+CONFIGURACIÓN DEL ASISTENTE VIRTUAL
+============================================================ */
+var ASISTENTE = {
+  nombre: "Soluciones Integrales",
+  negocio: "Soluciones Integrales para el hogar",
+  whatsapp: "5491133411228", // Número principal para redirigir a WhatsApp
+  color: "#2563eb", // Color azul profesional
+  avatar: "", 
+  saludo: "¡Hola! 👋 Bienvenido/a a **Soluciones Integrales para el hogar**. Brindamos servicios profesionales a domicilio con calidad y garantía en cada trabajo. ¿En qué te podemos ayudar hoy?",
+  saludoCerrado: "¡Hola! En este momento estamos fuera de horario, pero podés dejarnos tu consulta o pedir tu presupuesto y te responderemos a la brevedad.",
+  textoDerivar: "💬 Solicitar presupuesto por WhatsApp",
+  
+  horario: {
+    dias: [1, 2, 3, 4, 5, 6], // Lunes a Sábado
+    desde: "08:00",
+    hasta: "20:00"
+  },
+
+/* ============================================================
+MENÚ DE CONSULTAS
+============================================================ */
+menu: [
+
+{
+  chip: "🛠️ Servicios",
+  respuesta: "Ofrecemos soluciones profesionales a domicilio con calidad y garantía. Tocá el servicio que te interese para conocer más:",
+  luego: [
+    {
+      chip: "Plomería y Gas",
+      tema: "servicios de plomería y gas",
+      respuesta: "Reparación de filtraciones, destapaciones, instalación de griferías, termotanques, sanitarios y arreglos en general."
+    },
+    {
+      chip: "Electricidad",
+      tema: "servicios de electricidad",
+      respuesta: "Instalaciones eléctricas residenciales, tableros, corto circuitos, iluminación LED, llaves y tomacorrientes."
+    },
+    {
+      chip: "Pintura y Revestimientos",
+      tema: "servicios de pintura",
+      respuesta: "Pintura de interiores y exteriores, impermeabilización de techos, tratamiento de humedad y acabados finos."
+    },
+    {
+      chip: "Mantenimiento General",
+      tema: "mantenimiento general del hogar",
+      respuesta: "Armado de muebles, instalación de soportes de TV, cortinas, pequeñas reformas, albañilería ligera y arreglos varios."
+    }
+  ]
+},
+
+{
+  chip: "💰 Presupuestos",
+  respuesta: "Pasamos presupuestos sin compromiso para cualquier trabajo que necesites en tu hogar.\n\n• Calidad y garantía en cada trabajo\n• Múltiples medios de pago\n• Atención inmediata por WhatsApp\n\n¿Querés que analicemos tu caso?",
+  luego: [
+    { chip: "Pedir mi presupuesto", accion: "whatsapp", tema: "pedir un presupuesto" }
+  ]
+},
+
+{
+  chip: "🕐 Horarios",
+  respuesta: "Atendemos consultas y realizamos trabajos a domicilio de:\n\n• Lunes a Viernes: 08:00 a 20:00 hs\n• Sábados: 08:00 a 14:00 hs\n\nCoordinamos visitas puntuales para tu comodidad."
+},
+
+{
+  chip: "📞 Contacto",
+  respuesta: "Podés comunicarte directamente a nuestras líneas de atención o WhatsApp:\n\n📱 11 3341-1228\n📱 11 6287-6871\n\n¡Calidad y garantía asegurada en cada trabajo!"
+},
+
+{
+  chip: "📅 Pedir Presupuesto",
+  accion: "whatsapp",
+  tema: "pedir un presupuesto"
+}
+]
+};
+/* ============================================================
+⬆⬆⬆  FIN DE LA CONFIGURACIÓN  ⬆⬆⬆
+De acá para abajo no toques nada.
+============================================================ */
+</script>
+
+<style>
+  .iac-fab{position:fixed;right:18px;bottom:18px;z-index:99998;width:60px;height:60px;border:0;border-radius:50%;
+    background:var(--iac-c);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.28);transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .2s;
+    padding-bottom:env(safe-area-inset-bottom,0)}
+  .iac-fab:hover{transform:scale(1.08)}
+  .iac-fab:active{transform:scale(.94)}
+  .iac-fab svg{width:28px;height:28px}
+  .iac-fab.iac-hide{opacity:0;pointer-events:none;transform:scale(.5)}
+  .iac-ping{position:absolute;inset:0;border-radius:50%;background:var(--iac-c);opacity:.55;animation:iacPing 2s cubic-bezier(0,0,.2,1) infinite;z-index:-1}
+  @keyframes iacPing{75%,100%{transform:scale(1.7);opacity:0}}
+  .iac-dot{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;border-radius:10px;background:#ef4444;color:#fff;
+    font:700 11px/20px system-ui,sans-serif;text-align:center;border:2px solid #fff;padding:0 4px;display:none}
+
+  .iac-panel{position:fixed;right:18px;bottom:18px;z-index:99999;width:352px;max-width:calc(100vw - 24px);
+    height:min(560px,calc(100vh - 40px));background:#fff;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;
+    box-shadow:0 24px 60px rgba(0,0,0,.28);font-family:'Inter',system-ui,-apple-system,sans-serif;
+    opacity:0;transform:translateY(14px) scale(.96);pointer-events:none;transition:opacity .22s,transform .28s cubic-bezier(.34,1.56,.64,1)}
+  .iac-panel.iac-open{opacity:1;transform:none;pointer-events:auto}
+  @media(max-width:480px){
+    .iac-panel{right:0;bottom:0;width:100vw;max-width:100vw;height:88vh;border-radius:20px 20px 0 0}
+  }
+
+  .iac-head{background:var(--iac-c);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:11px;flex-shrink:0}
+  .iac-av{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.22);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;overflow:hidden}
+  .iac-av img{width:100%;height:100%;object-fit:cover}
+  .iac-hname{font-weight:700;font-size:15px;line-height:1.2}
+  .iac-hsub{font-size:11.5px;opacity:.9;display:flex;align-items:center;gap:5px;margin-top:2px}
+  .iac-led{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 2px rgba(74,222,128,.35)}
+  .iac-led.off{background:#fbbf24;box-shadow:0 0 0 2px rgba(251,191,36,.35)}
+  .iac-x{margin-left:auto;background:rgba(255,255,255,.16);border:0;color:#fff;width:30px;height:30px;border-radius:50%;
+    cursor:pointer;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .iac-x:hover{background:rgba(255,255,255,.3)}
+
+  .iac-body{flex:1;overflow-y:auto;padding:16px;background:#f6f7f9;display:flex;flex-direction:column;gap:9px;
+    scrollbar-width:thin;overscroll-behavior:contain}
+  .iac-body::-webkit-scrollbar{width:5px}
+  .iac-body::-webkit-scrollbar-thumb{background:#cfd4da;border-radius:3px}
+
+  .iac-msg{max-width:84%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-line;
+    animation:iacIn .3s ease-out;word-wrap:break-word}
+  @keyframes iacIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .iac-bot{background:#fff;color:#1f2937;border-bottom-left-radius:5px;align-self:flex-start;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+  .iac-user{background:var(--iac-c);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+
+  .iac-typing{display:flex;gap:4px;padding:13px 15px;background:#fff;border-radius:16px;border-bottom-left-radius:5px;
+    align-self:flex-start;width:fit-content;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+  .iac-typing i{width:7px;height:7px;background:#b6bcc4;border-radius:50%;animation:iacBounce 1.3s infinite}
+  .iac-typing i:nth-child(2){animation-delay:.18s}
+  .iac-typing i:nth-child(3){animation-delay:.36s}
+  @keyframes iacBounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+
+  .iac-chips{padding:11px 13px;background:#fff;border-top:1px solid #eceef1;display:flex;flex-wrap:wrap;gap:7px;flex-shrink:0;
+    max-height:170px;overflow-y:auto;padding-bottom:calc(11px + env(safe-area-inset-bottom,0))}
+  .iac-chip{background:#fff;border:1.5px solid var(--iac-c);color:var(--iac-c);padding:8px 13px;border-radius:20px;
+    font-size:13px;font-weight:600;cursor:pointer;transition:all .16s;font-family:inherit;white-space:nowrap}
+  .iac-chip:hover{background:var(--iac-c);color:#fff}
+  .iac-chip:active{transform:scale(.95)}
+  .iac-chip.iac-wa{background:#25D366;border-color:#25D366;color:#fff;width:100%;justify-content:center;text-align:center}
+  .iac-chip.iac-wa:hover{filter:brightness(1.08)}
+  .iac-chip.iac-back{border-color:#d5d9de;color:#7b828b;font-weight:500}
+  .iac-chip.iac-back:hover{background:#eef0f2;color:#4b5563}
+
+  .iac-form{display:flex;gap:7px;width:100%}
+  .iac-input{flex:1;border:1.5px solid #d5d9de;border-radius:20px;padding:9px 14px;font-size:14px;outline:0;
+    font-family:inherit;min-width:0;-webkit-appearance:none}
+  .iac-input:focus{border-color:var(--iac-c)}
+  .iac-send{background:var(--iac-c);border:0;color:#fff;width:40px;height:40px;border-radius:50%;cursor:pointer;
+    flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .iac-send svg{width:18px;height:18px}
+  .iac-foot{text-align:center;font-size:10px;color:#a8aeb6;padding:5px 0 8px;background:#fff;flex-shrink:0}
+</style>
+
+<!-- BOTÓN FLOTANTE -->
+<button id="iacFab" class="iac-fab" aria-label="Abrir chat">
+  <span class="iac-ping"></span>
+  <span id="iacDot" class="iac-dot">1</span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+</button>
+
+<!-- PANEL DE CHAT -->
+<div id="iacPanel" class="iac-panel">
+  <div class="iac-head">
+    <div id="iacAv" class="iac-av"></div>
+    <div>
+      <div id="iacName" class="iac-hname">Asistente</div>
+      <div class="iac-hsub"><span id="iacLed" class="iac-led"></span> <span id="iacStatus">En línea</span></div>
+    </div>
+    <button id="iacX" class="iac-x" aria-label="Cerrar">×</button>
+  </div>
+  <div id="iacBody" class="iac-body"></div>
+  <div id="iacChips" class="iac-chips"></div>
+  <div class="iac-foot">Asistente virtual · siempre disponible</div>
+</div>
+
+<script>
+(function(){
+  var C = ASISTENTE;
+  var fab=document.getElementById('iacFab'), panel=document.getElementById('iacPanel'),
+      body=document.getElementById('iacBody'), chips=document.getElementById('iacChips'),
+      dot=document.getElementById('iacDot');
+
+  document.documentElement.style.setProperty('--iac-c', C.color || '#2563eb');
+
+  /* -------- Cabecera -------- */
+  var iniciales = (C.nombre||'A').trim().charAt(0).toUpperCase();
+  document.getElementById('iacAv').innerHTML = C.avatar
+      ? '<img src="'+C.avatar+'" alt="Avatar">' : iniciales;
+  document.getElementById('iacName').textContent = C.nombre || 'Asistente';
+
+  function abierto(){
+    try{
+      var h=C.horario; if(!h) return true;
+      var n=new Date(), d=n.getDay(), m=n.getHours()*60+n.getMinutes();
+      if(h.dias && h.dias.indexOf(d)===-1) return false;
+      function min(s){var p=String(s).split(':');return (+p[0])*60+(+p[1]||0);}
+      return m>=min(h.desde||'00:00') && m<=min(h.hasta||'23:59');
+    }catch(e){return true;}
+  }
+  var enLinea = abierto();
+  document.getElementById('iacStatus').textContent = enLinea ? 'En línea ahora' : 'Respondo al instante';
+  if(!enLinea) document.getElementById('iacLed').classList.add('off');
+
+  /* -------- Estado -------- */
+  var temaActual = 'tus servicios';
+  var iniciado = false;
+
+  /* -------- Render -------- */
+  function scroll(){ body.scrollTop = body.scrollHeight; }
+
+  function msg(texto, quien){
+    var d=document.createElement('div');
+    d.className='iac-msg '+(quien==='user'?'iac-user':'iac-bot');
+    d.textContent=texto; body.appendChild(d); scroll();
+  }
+
+  function escribiendo(cb, ms){
+    var t=document.createElement('div');
+    t.className='iac-typing'; t.innerHTML='<i></i><i></i><i></i>';
+    body.appendChild(t); scroll();
+    setTimeout(function(){ t.remove(); cb(); }, ms||700);
+  }
+
+  function pintarChips(lista){
+    chips.innerHTML='';
+    lista.forEach(function(o){
+      var b=document.createElement('button');
+      b.className='iac-chip'+(o.clase?' '+o.clase:'');
+      b.textContent=o.chip;
+      b.onclick=o.onclick;
+      chips.appendChild(b);
+    });
+  }
+
+  /* -------- Menú principal -------- */
+  function menuPrincipal(){
+    var lista = (C.menu||[]).map(function(op){
+      return { chip: op.chip, onclick: function(){ elegir(op); } };
+    });
+    lista.push({
+      chip: C.textoDerivar || '💬 Solicitar presupuesto por WhatsApp',
+      clase: 'iac-wa',
+      onclick: function(){ pedirNombre('un presupuesto'); }
+    });
+    pintarChips(lista);
+  }
+
+  /* -------- Elección de opción -------- */
+  function elegir(op){
+    msg(op.chip, 'user');
+    if(op.tema) temaActual = op.tema;
+    chips.innerHTML='';
+
+    if(op.accion === 'whatsapp'){
+      pedirNombre(op.tema || 'un presupuesto');
+      return;
+    }
+
+    escribiendo(function(){
+      msg(op.respuesta, 'bot');
+      if(op.luego && op.luego.length){
+        var lista = op.luego.map(function(s){
+          return { chip: s.chip, onclick: function(){ elegir(s); } };
+        });
+        lista.push({ chip:'💬 Hablar por WhatsApp', clase:'iac-wa',
+                     onclick: function(){ pedirNombre(temaActual); } });
+        lista.push({ chip:'↩ Volver', clase:'iac-back', onclick: menuPrincipal });
+        pintarChips(lista);
+      }else{
+        pintarChips([
+          { chip:'💬 Hablar por WhatsApp', clase:'iac-wa',
+            onclick: function(){ pedirNombre(temaActual); } },
+          { chip:'↩ Volver al menú', clase:'iac-back', onclick: menuPrincipal }
+        ]);
+      }
+    }, 750);
+  }
+
+  /* -------- Handoff a WhatsApp con contexto -------- */
+  function pedirNombre(tema){
+    temaActual = tema || temaActual;
+    chips.innerHTML='';
+    escribiendo(function(){
+      msg('¡Perfecto! Decime tu nombre y te paso directo con '+(C.negocio||'nosotros')+' por WhatsApp 👇','bot');
+      chips.innerHTML =
+        '<div class="iac-form">'+
+          '<input type="text" id="iacIn" class="iac-input" placeholder="Tu nombre..." autocomplete="off">'+
+          '<button id="iacGo" class="iac-send" aria-label="Enviar">'+
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>'+
+          '</button>'+
+        '</div>';
+      var input=document.getElementById('iacIn');
+      function enviar(){
+        var n=(input.value||'').trim();
+        if(!n){ input.focus(); return; }
+        msg(n,'user');
+        chips.innerHTML='';
+        escribiendo(function(){
+          msg('Listo '+n+'. Te abro WhatsApp con la consulta ya escrita 🚀','bot');
+          var txt='Hola! Soy '+n+'. Estuve viendo la web de '+(C.negocio||'')+
+                  ' y quiero pedir un presupuesto por '+temaActual+'.';
+          var url='https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(txt);
+          setTimeout(function(){ window.open(url,'_blank'); },600);
+          pintarChips([{ chip:'↩ Volver al menú', clase:'iac-back', onclick: menuPrincipal }]);
+        }, 650);
+      }
+      document.getElementById('iacGo').onclick=enviar;
+      input.addEventListener('keydown',function(e){ if(e.key==='Enter') enviar(); });
+      setTimeout(function(){ if(window.innerWidth>480) input.focus(); },200);
+    }, 600);
+  }
+
+  /* -------- Apertura / cierre -------- */
+  function abrir(){
+    panel.classList.add('iac-open');
+    fab.classList.add('iac-hide');
+    dot.style.display='none';
+    if(!iniciado){
+      iniciado=true;
+      escribiendo(function(){
+        msg(enLinea ? C.saludo : (C.saludoCerrado || C.saludo), 'bot');
+        menuPrincipal();
+      }, 800);
+    }
+  }
+  function cerrar(){
+    panel.classList.remove('iac-open');
+    fab.classList.remove('iac-hide');
+  }
+
+  fab.onclick=abrir;
+  document.getElementById('iacX').onclick=cerrar;
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape' && panel.classList.contains('iac-open')) cerrar();
+  });
+
+  /* Llamador de atención a los 4 segundos */
+  setTimeout(function(){
+    if(!iniciado) dot.style.display='block';
+  }, 4000);
+
+})();
+</script>
